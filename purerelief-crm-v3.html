@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pure Relief Spa — Customer CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Fraunces:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #150d27;
+  --bg2:     #1d1236;
+  --bg3:     #261747;
+  --bg4:     #321f58;
+  --bg5:     #3d2668;
+  --border:  rgba(212,168,67,0.1);
+  --border2: rgba(212,168,67,0.22);
+  --gold:    #d4a843;
+  --gold2:   #f0c866;
+  --gold3:   #a07c2e;
+  --gold4:   #6b5020;
+  --green:   #4caf7d;
+  --red:     #e05252;
+  --blue:    #7eb8e8;
+  --orange:  #e09060;
+  --pink:    #d47fa8;
+  --text:    #ede8f5;
+  --muted:   #9080b0;
+  --muted2:  #604878;
+  --mono:    'DM Mono', monospace;
+  --serif:   'Fraunces', Georgia, serif;
+  --sans:    'DM Sans', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* subtle purple grain */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: radial-gradient(ellipse at 20% 20%, rgba(100,50,180,0.08) 0%, transparent 60%),
+              radial-gradient(ellipse at 80% 80%, rgba(60,20,120,0.06) 0%, transparent 60%);
+  pointer-events: none; z-index: 0;
+}
+
+/* ─── LAYOUT ─── */
+.app { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; position: relative; z-index: 1; }
+
+/* ─── SIDEBAR ─── */
+.sidebar {
+  background: var(--bg2);
+  border-right: 0.5px solid var(--border);
+  display: flex; flex-direction: column;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+}
+.sidebar-logo {
+  padding: 1.6rem 1.4rem 1.1rem;
+  border-bottom: 0.5px solid var(--border);
+  background: linear-gradient(135deg, var(--bg3) 0%, var(--bg2) 100%);
+}
+.logo-mark { font-family: var(--serif); font-size: 1.1rem; font-weight: 300; color: var(--gold2); letter-spacing: 0.06em; line-height: 1.2; }
+.logo-sub  { font-size: 0.62rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-top: 3px; }
+
+.sidebar-nav { padding: 1rem 0; flex: 1; }
+.nav-section-label { font-size: 0.58rem; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted2); padding: 0 1.25rem; margin: 1rem 0 0.3rem; }
+.nav-item {
+  display: flex; align-items: center; gap: 0.7rem;
+  padding: 0.65rem 1.25rem; font-size: 0.85rem; color: var(--muted);
+  cursor: pointer; transition: all 0.15s; border-left: 2px solid transparent; user-select: none;
+}
+.nav-item:hover { color: var(--text); background: var(--bg3); }
+.nav-item.active { color: var(--gold2); background: rgba(212,168,67,0.07); border-left-color: var(--gold); }
+.nav-item svg { width: 15px; height: 15px; flex-shrink: 0; }
+.nav-count { margin-left: auto; font-size: 0.65rem; font-family: var(--mono); background: var(--bg4); color: var(--muted); padding: 1px 7px; border-radius: 2rem; }
+
+.sync-bar {
+  display: flex; align-items: center; gap: 0.6rem;
+  padding: 0.7rem 1.25rem; font-size: 0.72rem; color: var(--muted2);
+  border-top: 0.5px solid var(--border);
+}
+.sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted2); transition: background 0.3s; flex-shrink: 0; }
+.sync-dot.syncing { background: var(--orange); animation: blink 0.8s ease-in-out infinite; }
+.sync-dot.synced  { background: var(--green); }
+.sync-dot.error   { background: var(--red); }
+
+.sidebar-footer { padding: 0.85rem 1.25rem; border-top: 0.5px solid var(--border); }
+.ver { font-size: 0.62rem; font-family: var(--mono); color: var(--muted2); }
+.change-url { font-size: 0.68rem; color: var(--gold4); cursor: pointer; margin-top: 3px; transition: color 0.15s; }
+.change-url:hover { color: var(--gold3); }
+
+/* ─── MAIN ─── */
+.main { overflow-y: auto; }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.2rem 2rem; border-bottom: 0.5px solid var(--border);
+  background: var(--bg2); position: sticky; top: 0; z-index: 10;
+}
+.page-title { font-family: var(--serif); font-size: 1.35rem; font-weight: 300; color: var(--text); }
+.page-title em { font-style: italic; color: var(--gold2); }
+.topbar-right { display: flex; align-items: center; gap: 0.75rem; }
+
+/* ─── BUTTONS ─── */
+.btn {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  font-family: var(--sans); font-size: 0.75rem; font-weight: 500;
+  letter-spacing: 0.07em; padding: 0.55rem 1.1rem;
+  border: none; cursor: pointer; transition: all 0.15s; border-radius: 4px;
+}
+.btn svg { width: 13px; height: 13px; }
+.btn-primary { background: var(--gold); color: #1a0f2e; }
+.btn-primary:hover { background: var(--gold2); transform: translateY(-1px); }
+.btn-primary:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+.btn-ghost { background: transparent; color: var(--muted); border: 0.5px solid var(--border2); }
+.btn-ghost:hover { color: var(--text); border-color: var(--muted); }
+
+/* ─── PANELS ─── */
+.panel { display: none; padding: 2rem; }
+.panel.active { display: block; }
+
+/* ─── LOADING ─── */
+.loading-overlay { display: none; position: fixed; inset: 0; background: rgba(21,13,39,0.88); backdrop-filter: blur(4px); z-index: 200; align-items: center; justify-content: center; flex-direction: column; gap: 1rem; }
+.loading-overlay.show { display: flex; }
+.spinner { width: 32px; height: 32px; border: 2px solid var(--bg4); border-top-color: var(--gold); border-radius: 50%; animation: spin 0.8s linear infinite; }
+.loading-text { font-size: 0.82rem; color: var(--muted); font-family: var(--mono); }
+
+/* ─── STATS GRID ─── */
+.stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 1px; background: var(--border); border: 0.5px solid var(--border); border-radius: 6px; overflow: hidden; margin-bottom: 1.75rem; }
+.stat-card { background: var(--bg2); padding: 1.5rem; transition: background 0.2s; }
+.stat-card:hover { background: var(--bg3); }
+.stat-val   { font-family: var(--serif); font-size: 2.2rem; font-weight: 300; color: var(--gold2); line-height: 1; margin-bottom: 0.25rem; }
+.stat-label { font-size: 0.65rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.stat-sub   { font-size: 0.74rem; color: var(--muted2); margin-top: 0.3rem; font-family: var(--mono); }
+
+/* ─── BREAKDOWN ─── */
+.breakdown-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.75rem; }
+.breakdown-card { background: var(--bg2); border: 0.5px solid var(--border); border-radius: 6px; padding: 1.5rem; }
+.breakdown-title { font-size: 0.65rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); margin-bottom: 1.25rem; }
+.bar-row { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.8rem; }
+.bar-label { font-size: 0.8rem; color: var(--text); min-width: 95px; }
+.bar-track { flex: 1; height: 4px; background: var(--bg4); border-radius: 2px; overflow: hidden; }
+.bar-fill  { height: 100%; border-radius: 2px; transition: width 0.7s ease; }
+.bar-count { font-size: 0.72rem; font-family: var(--mono); color: var(--muted); min-width: 24px; text-align: right; }
+
+/* ─── FILTER BAR ─── */
+.filter-bar { display: flex; gap: 0.75rem; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; }
+.search-wrap { position: relative; flex: 1; min-width: 200px; }
+.search-wrap svg { position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%); width: 13px; height: 13px; color: var(--muted); pointer-events: none; }
+.search-input { width: 100%; background: var(--bg2); border: 0.5px solid var(--border); color: var(--text); font-family: var(--sans); font-size: 0.85rem; padding: 0.6rem 0.75rem 0.6rem 2.25rem; outline: none; transition: border-color 0.2s; border-radius: 4px; }
+.search-input:focus { border-color: var(--gold3); }
+.search-input::placeholder { color: var(--muted2); }
+.filter-select { background: var(--bg2); border: 0.5px solid var(--border); color: var(--text); font-family: var(--sans); font-size: 0.8rem; padding: 0.6rem 2rem 0.6rem 0.8rem; outline: none; cursor: pointer; border-radius: 4px; -webkit-appearance: none; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%239080b0' stroke-width='1.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.7rem center; }
+.filter-select:focus { border-color: var(--gold3); }
+.filter-select option { background: var(--bg2); color: var(--text); }
+
+/* ─── TABLE ─── */
+.table-wrap { background: var(--bg2); border: 0.5px solid var(--border); border-radius: 6px; overflow: hidden; }
+.table-header { display: flex; justify-content: space-between; align-items: center; padding: 0.85rem 1.25rem; border-bottom: 0.5px solid var(--border); background: var(--bg3); }
+.table-count { font-size: 0.72rem; font-family: var(--mono); color: var(--muted); }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-size: 0.62rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted2); padding: 0.7rem 1.1rem; border-bottom: 0.5px solid var(--border); white-space: nowrap; background: var(--bg3); }
+td { padding: 0.85rem 1.1rem; border-bottom: 0.5px solid var(--border); font-size: 0.83rem; vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(212,168,67,0.03); }
+.td-name  { font-weight: 500; color: var(--text); }
+.td-mono  { color: var(--muted); font-family: var(--mono); font-size: 0.78rem; }
+.td-date  { color: var(--muted2); font-family: var(--mono); font-size: 0.74rem; white-space: nowrap; }
+
+/* ─── TAGS ─── */
+.tag { display: inline-block; font-size: 0.65rem; font-weight: 500; letter-spacing: 0.07em; padding: 2px 9px; border-radius: 2rem; white-space: nowrap; }
+.tag-walkin    { background: rgba(76,175,125,0.14);  color: #5dd49a; }
+.tag-whatsapp  { background: rgba(76,175,125,0.2);   color: #6de8a8; }
+.tag-phone     { background: rgba(126,184,232,0.14); color: #7eb8e8; }
+.tag-website   { background: rgba(180,130,220,0.14); color: #c090e8; }
+.tag-campaign  { background: rgba(224,144,96,0.14);  color: #e09060; }
+.tag-referral  { background: rgba(212,168,67,0.15);  color: #f0c866; }
+.tag-instagram { background: rgba(212,127,168,0.14); color: #e899c8; }
+.tag-other     { background: var(--bg4); color: var(--muted); }
+
+.campaign-pill { display: inline-block; font-size: 0.62rem; font-weight: 500; padding: 2px 8px; border-radius: 3px; background: rgba(212,168,67,0.1); color: var(--gold3); border: 0.5px solid rgba(212,168,67,0.18); max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.status-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 0.7rem; font-weight: 500; }
+.status-dot   { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.s-lead     .status-dot { background: #7eb8e8; }
+.s-booked   .status-dot { background: #e09060; }
+.s-visited  .status-dot { background: #4caf7d; }
+.s-regular  .status-dot { background: #d4a843; }
+.s-inactive .status-dot { background: var(--muted2); }
+.s-lead     { color: #7eb8e8; }
+.s-booked   { color: #e09060; }
+.s-visited  { color: #4caf7d; }
+.s-regular  { color: #f0c866; }
+.s-inactive { color: var(--muted); }
+
+.row-actions { display: flex; gap: 0.35rem; opacity: 0; transition: opacity 0.15s; }
+tr:hover .row-actions { opacity: 1; }
+.icon-btn { background: var(--bg4); border: 0.5px solid var(--border); color: var(--muted); width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 4px; transition: all 0.15s; padding: 0; }
+.icon-btn:hover { background: var(--bg5); color: var(--text); border-color: var(--muted); }
+.icon-btn.del:hover { color: var(--red); border-color: var(--red); background: rgba(224,82,82,0.08); }
+.icon-btn svg { width: 12px; height: 12px; }
+
+/* ─── EMPTY ─── */
+.empty-state { text-align: center; padding: 5rem 2rem; }
+.empty-icon  { font-size: 2.5rem; margin-bottom: 1rem; opacity: 0.35; }
+.empty-title { font-family: var(--serif); font-size: 1.2rem; color: var(--muted); margin-bottom: 0.5rem; }
+.empty-desc  { font-size: 0.85rem; color: var(--muted2); }
+
+/* ─── MODAL ─── */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(21,13,39,0.82); backdrop-filter: blur(5px); z-index: 100; align-items: center; justify-content: center; padding: 1rem; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--bg2); border: 0.5px solid var(--border2); border-radius: 8px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; animation: modalIn 0.2s ease; }
+.modal-header { display: flex; align-items: center; justify-content: space-between; padding: 1.25rem 1.5rem; border-bottom: 0.5px solid var(--border); background: var(--bg3); border-radius: 8px 8px 0 0; }
+.modal-title { font-family: var(--serif); font-size: 1.1rem; font-weight: 300; color: var(--text); }
+.modal-title em { font-style: italic; color: var(--gold2); }
+.modal-close { background: none; border: none; color: var(--muted); cursor: pointer; padding: 4px; border-radius: 3px; transition: color 0.15s; line-height: 1; font-size: 1.1rem; }
+.modal-close:hover { color: var(--text); }
+.modal-body { padding: 1.5rem; }
+.form-group { margin-bottom: 1.25rem; }
+.form-label { display: block; font-size: 0.63rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold3); margin-bottom: 0.45rem; }
+.form-label .req { color: var(--gold); margin-left: 2px; }
+.form-input, .form-select, .form-textarea {
+  width: 100%; background: var(--bg3); border: 0.5px solid var(--border);
+  color: var(--text); font-family: var(--sans); font-size: 0.88rem;
+  padding: 0.68rem 0.9rem; outline: none; transition: border-color 0.2s; border-radius: 4px; -webkit-appearance: none; appearance: none;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--gold3); background: var(--bg4); }
+.form-input::placeholder, .form-textarea::placeholder { color: var(--muted2); }
+.form-select { cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%239080b0' stroke-width='1.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.7rem center; padding-right: 2rem; }
+.form-select option { background: var(--bg2); color: var(--text); }
+.form-textarea { resize: vertical; min-height: 70px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.modal-footer { display: flex; gap: 0.75rem; justify-content: flex-end; padding: 1.25rem 1.5rem; border-top: 0.5px solid var(--border); background: var(--bg3); border-radius: 0 0 8px 8px; }
+
+/* ─── SETUP MODAL ─── */
+.setup-modal { max-width: 640px; }
+.setup-step { display: flex; gap: 1.25rem; padding: 1.25rem 0; border-bottom: 0.5px solid var(--border); }
+.setup-step:last-child { border-bottom: none; }
+.step-num { width: 28px; height: 28px; border-radius: 50%; border: 0.5px solid var(--gold3); display: flex; align-items: center; justify-content: center; font-size: 0.72rem; font-family: var(--mono); color: var(--gold); flex-shrink: 0; margin-top: 2px; background: rgba(212,168,67,0.06); }
+.step-title { font-size: 0.9rem; font-weight: 500; color: var(--text); margin-bottom: 0.35rem; }
+.step-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.7; }
+.step-desc code { font-family: var(--mono); font-size: 0.78rem; background: var(--bg4); padding: 1px 6px; border-radius: 3px; color: var(--gold2); }
+.step-desc a { color: var(--blue); }
+.url-row { margin-top: 0.85rem; display: flex; gap: 0.5rem; }
+.url-row .form-input { font-family: var(--mono); font-size: 0.78rem; }
+
+/* ─── IMPORT ─── */
+.import-area { background: var(--bg3); border: 1.5px dashed var(--border2); border-radius: 6px; padding: 3rem; text-align: center; cursor: pointer; transition: all 0.2s; margin-bottom: 1.5rem; }
+.import-area:hover, .import-area.dragover { border-color: var(--gold3); background: rgba(212,168,67,0.04); }
+.import-icon  { font-size: 2rem; margin-bottom: 0.75rem; opacity: 0.45; }
+.import-title { font-size: 0.9rem; color: var(--text); margin-bottom: 0.35rem; }
+.import-sub   { font-size: 0.8rem; color: var(--muted); }
+
+/* ─── TOAST ─── */
+.toast { position: fixed; bottom: 1.5rem; right: 1.5rem; background: var(--bg3); border: 0.5px solid var(--border2); border-radius: 6px; padding: 0.85rem 1.25rem; font-size: 0.83rem; color: var(--text); z-index: 300; transform: translateY(80px); opacity: 0; transition: all 0.25s ease; max-width: 320px; box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.success { border-left: 2.5px solid var(--green); }
+.toast.error   { border-left: 2.5px solid var(--red); }
+.toast.info    { border-left: 2.5px solid var(--blue); }
+
+/* ─── ANIMATIONS ─── */
+@keyframes spin    { to { transform: rotate(360deg); } }
+@keyframes blink   { 0%,100%{opacity:.4} 50%{opacity:1} }
+@keyframes modalIn { from{opacity:0;transform:scale(0.95) translateY(12px)} to{opacity:1;transform:scale(1) translateY(0)} }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 768px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .breakdown-grid { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  .panel { padding: 1.25rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="loading-text" id="loadingText">Connecting to database…</div>
+</div>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">Pure Relief Spa</div>
+      <div class="logo-sub">Customer CRM</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Workspace</div>
+      <div class="nav-item active" onclick="showPanel('dashboard')" id="nav-dashboard">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item" onclick="showPanel('customers')" id="nav-customers">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="3"/><path d="M1 14c0-3 2-5 5-5s5 2 5 5"/><path d="M11 3a2.5 2.5 0 010 5M15 14c0-2.5-1.5-4.2-4-4.8"/></svg>
+        Customers
+        <span class="nav-count" id="navCount">—</span>
+      </div>
+      <div class="nav-section-label">Tools</div>
+      <div class="nav-item" onclick="showPanel('import')" id="nav-import">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v9M4 8l4 4 4-4"/><path d="M2 13h12"/></svg>
+        Import CSV
+      </div>
+      <div class="nav-item" onclick="exportCSV()">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 11V2M4 7l4 4 4-4"/><path d="M2 13h12"/></svg>
+        Export CSV
+      </div>
+    </nav>
+
+    <div class="sync-bar">
+      <div class="sync-dot" id="syncDot"></div>
+      <span id="syncText">Not connected</span>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="ver">v3.0 · Google Sheets sync</div>
+      <div class="change-url" onclick="openSetup(false)">⚙ Change Sheet URL</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <h1 class="page-title" id="pageTitle">Dashboard <em>Overview</em></h1>
+      <div class="topbar-right">
+        <button class="btn btn-ghost" onclick="refreshData()">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 2.5A7 7 0 102 9"/><path d="M2 5.5V9H5.5"/></svg>
+          Refresh
+        </button>
+        <button class="btn btn-primary" onclick="openAddModal()">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 2v12M2 8h12"/></svg>
+          Add Customer
+        </button>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="panel active" id="panel-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-val" id="st-total">—</div><div class="stat-label">Total Customers</div><div class="stat-sub" id="st-new">—</div></div>
+        <div class="stat-card"><div class="stat-val" id="st-regulars">—</div><div class="stat-label">Regular Clients</div><div class="stat-sub">Marked as regular</div></div>
+        <div class="stat-card"><div class="stat-val" id="st-campaigns">—</div><div class="stat-label">Campaign Tags</div><div class="stat-sub">Unique campaigns</div></div>
+        <div class="stat-card" style="cursor:pointer" onclick="exportCSV()"><div class="stat-val">CSV</div><div class="stat-label">Export Ready</div><div class="stat-sub" style="color:var(--gold3)">Click to download →</div></div>
+      </div>
+      <div class="breakdown-grid">
+        <div class="breakdown-card"><div class="breakdown-title">Customers by Source</div><div id="srcBreakdown"><span style="color:var(--muted2);font-size:0.82rem">Loading…</span></div></div>
+        <div class="breakdown-card"><div class="breakdown-title">Top Campaigns</div><div id="campBreakdown"><span style="color:var(--muted2);font-size:0.82rem">Loading…</span></div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header"><span class="table-count" id="recentLabel">Recent additions</span><button class="btn btn-ghost" onclick="showPanel('customers')" style="font-size:0.72rem;padding:0.4rem 0.8rem">View all →</button></div>
+        <table><thead><tr><th>Name</th><th>Source</th><th>Campaign</th><th>Service</th><th>Status</th><th>Date Added</th></tr></thead><tbody id="recentBody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- CUSTOMERS -->
+    <div class="panel" id="panel-customers">
+      <div class="filter-bar">
+        <div class="search-wrap">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="4"/><path d="M11 11l3 3"/></svg>
+          <input class="search-input" id="searchInput" placeholder="Search by name, email, phone, campaign…" oninput="renderCustomers()">
+        </div>
+        <select class="filter-select" id="fSource" onchange="renderCustomers()">
+          <option value="">All Sources</option>
+          <option>Walk-in</option><option>WhatsApp</option><option>Phone Call</option>
+          <option>Website</option><option>Campaign</option><option>Referral</option>
+          <option>Instagram</option><option>Other</option>
+        </select>
+        <select class="filter-select" id="fStatus" onchange="renderCustomers()">
+          <option value="">All Statuses</option>
+          <option>Lead</option><option>Booked</option><option>Visited</option><option>Regular</option><option>Inactive</option>
+        </select>
+        <select class="filter-select" id="fCampaign" onchange="renderCustomers()"><option value="">All Campaigns</option></select>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header"><span class="table-count" id="tableCount">—</span><button class="btn btn-ghost" onclick="exportCSV()" style="font-size:0.72rem;padding:0.4rem 0.8rem">Export CSV</button></div>
+        <table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Source</th><th>Campaign</th><th>Service</th><th>Status</th><th>Date</th><th></th></tr></thead><tbody id="custBody"></tbody></table>
+        <div id="emptyState" class="empty-state" style="display:none"><div class="empty-icon">🌿</div><div class="empty-title">No customers yet</div><div class="empty-desc">Add your first customer or import a CSV</div></div>
+      </div>
+    </div>
+
+    <!-- IMPORT -->
+    <div class="panel" id="panel-import">
+      <div style="max-width:600px">
+        <h2 style="font-family:var(--serif);font-size:1.4rem;font-weight:300;color:var(--text);margin-bottom:.5rem">Import from <em style="font-style:italic;color:var(--gold2)">CSV</em></h2>
+        <p style="font-size:.88rem;color:var(--muted);margin-bottom:2rem;line-height:1.75">Upload a CSV from Paystack, Google Forms, Mailchimp, or any spreadsheet. All records go directly into your shared Google Sheet.</p>
+        <div class="import-area" id="importArea" onclick="document.getElementById('csvFile').click()" ondragover="e=>{e.preventDefault();this.classList.add('dragover')}" ondragleave="e=>document.getElementById('importArea').classList.remove('dragover')" ondrop="handleDrop(event)">
+          <div class="import-icon">📥</div>
+          <div class="import-title">Drop your CSV here, or click to choose</div>
+          <div class="import-sub">Supports .csv from Paystack · Google Forms · Mailchimp</div>
+          <input type="file" id="csvFile" accept=".csv" style="display:none" onchange="handleCSVUpload(event)">
+        </div>
+        <div style="background:var(--bg2);border:.5px solid var(--border);border-radius:6px;padding:1.5rem">
+          <div style="font-size:.65rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--gold3);margin-bottom:.85rem">Expected CSV columns</div>
+          <code style="display:block;font-family:var(--mono);font-size:.75rem;color:var(--muted);line-height:2;background:var(--bg3);padding:1rem;border-radius:4px;overflow-x:auto">name, email, phone, source, campaign, service, status, notes</code>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ADD / EDIT MODAL -->
+<div class="modal-overlay" id="custModal" onclick="if(event.target===this)closeCustModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modalTitle">Add <em>Customer</em></h2>
+      <button class="modal-close" onclick="closeCustModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editId">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Full Name <span class="req">*</span></label><input class="form-input" id="f-name" placeholder="e.g. Akua Mensah"></div>
+        <div class="form-group"><label class="form-label">Phone Number</label><input class="form-input" id="f-phone" placeholder="+233 …"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Email Address</label><input class="form-input" id="f-email" type="email" placeholder="customer@email.com"></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">How They Found Us</label>
+          <select class="form-select" id="f-source">
+            <option value="">Select source</option>
+            <option>Walk-in</option><option>WhatsApp</option><option>Phone Call</option>
+            <option>Website</option><option>Campaign</option><option>Referral</option>
+            <option>Instagram</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Campaign Tag</label>
+          <input class="form-input" id="f-campaign" placeholder="e.g. MayDay2025" list="campSuggestions">
+          <datalist id="campSuggestions"></datalist>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Service</label>
+          <select class="form-select" id="f-service">
+            <option value="">Select service</option>
+            <option>Relaxation Massage</option><option>Swedish Massage</option>
+            <option>Deep-Tissue Massage</option><option>Hot Stone Massage</option>
+            <option>Herbal Ball Massage</option><option>Prenatal Massage</option>
+            <option>Reflexology</option><option>Multiple / Unsure</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select class="form-select" id="f-status">
+            <option value="Lead">Lead — enquired only</option>
+            <option value="Booked">Booked — session confirmed</option>
+            <option value="Visited" selected>Visited — came in</option>
+            <option value="Regular">Regular — 2+ visits</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">Notes</label><textarea class="form-textarea" id="f-notes" placeholder="Preferences, allergies, referral info…"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeCustModal()">Cancel</button>
+      <button class="btn btn-primary" id="saveBtn" onclick="saveCustomer()">Save Customer</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETUP MODAL -->
+<div class="modal-overlay" id="setupModal">
+  <div class="modal setup-modal">
+    <div class="modal-header">
+      <h2 class="modal-title">Connect <em>Google Sheets</em></h2>
+      <button class="modal-close" id="setupClose" onclick="closeSetup()" style="display:none">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:.85rem;color:var(--muted);margin-bottom:1.5rem;line-height:1.75">One-time setup — takes about 10 minutes. Every staff member on every device will then share the same live database.</p>
+
+      <div class="setup-step">
+        <div class="step-num">1</div>
+        <div>
+          <div class="step-title">Create a Google Sheet</div>
+          <div class="step-desc">Go to <a href="https://sheets.google.com" target="_blank">sheets.google.com</a>, create a blank spreadsheet. Name it <code>Pure Relief CRM</code>. Share it with any staff who need access.</div>
+        </div>
+      </div>
+
+      <div class="setup-step">
+        <div class="step-num">2</div>
+        <div>
+          <div class="step-title">Open Apps Script</div>
+          <div class="step-desc">In the Sheet, click <code>Extensions → Apps Script</code>. Delete all existing code. Open the file <code>STEP1-paste-into-apps-script-v2.js</code> and paste its entire contents. Press <code>Ctrl+S</code> to save.</div>
+        </div>
+      </div>
+
+      <div class="setup-step">
+        <div class="step-num">3</div>
+        <div>
+          <div class="step-title">Deploy as Web App</div>
+          <div class="step-desc">Click <code>Deploy → New deployment</code>. Type: <code>Web app</code>. Execute as: <code>Me</code>. Who has access: <code>Anyone</code>. Click Deploy, authorise, and copy the Web App URL.</div>
+        </div>
+      </div>
+
+      <div class="setup-step" style="border-bottom:none">
+        <div class="step-num">4</div>
+        <div>
+          <div class="step-title">Paste your URL here</div>
+          <div class="step-desc">
+            Paste the Web App URL below and click Connect. Every device that opens this file and enters the same URL will share one live database.
+            <div class="url-row">
+              <input class="form-input" id="urlInput" placeholder="https://script.google.com/macros/s/…/exec" type="url">
+              <button class="btn btn-primary" onclick="connectSheet()">Connect</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// CONFIG & STATE
+// ══════════════════════════════════════════════════════
+const SCRIPT_URL_KEY = 'pr_crm_url_v3';
+let SCRIPT_URL = localStorage.getItem(SCRIPT_URL_KEY) || '';
+let db = []; // local cache
+
+const SRC_COLORS = {
+  'Walk-in':'#5dd49a','WhatsApp':'#6de8a8','Phone Call':'#7eb8e8',
+  'Website':'#c090e8','Campaign':'#e09060','Referral':'#f0c866',
+  'Instagram':'#e899c8','Other':'#604878'
+};
+
+// ══════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  if (!SCRIPT_URL) { openSetup(true); }
+  else { refreshData(); }
+});
+
+// ══════════════════════════════════════════════════════
+// API — ALL CALLS ARE GET REQUESTS (fixes POST redirect bug)
+// ══════════════════════════════════════════════════════
+async function api(params) {
+  const url = new URL(SCRIPT_URL);
+  Object.entries(params).forEach(([k, v]) => {
+    if (v !== undefined && v !== null) url.searchParams.set(k, String(v));
+  });
+  const res = await fetch(url.toString(), { redirect: 'follow' });
+  const text = await res.text();
+  try { return JSON.parse(text); }
+  catch(e) { throw new Error('Invalid response: ' + text.slice(0,100)); }
+}
+
+// ══════════════════════════════════════════════════════
+// DATA OPS
+// ══════════════════════════════════════════════════════
+async function refreshData() {
+  setSyncState('syncing', 'Syncing…');
+  setLoading(true, 'Loading customers…');
+  try {
+    const data = await api({ action: 'get' });
+    if (!Array.isArray(data)) throw new Error(data.error || 'Unexpected response');
+    db = data;
+    document.getElementById('navCount').textContent = db.length;
+    renderDashboard();
+    renderCustomers();
+    setSyncState('synced', 'Synced · ' + new Date().toLocaleTimeString());
+  } catch(e) {
+    setSyncState('error', 'Connection error');
+    toast('Could not reach database. Check Settings.', 'error');
+    console.error(e);
+  } finally {
+    setLoading(false);
+  }
+}
+
+async function saveCustomer() {
+  const name = document.getElementById('f-name').value.trim();
+  if (!name) { toast('Name is required', 'error'); return; }
+
+  const btn = document.getElementById('saveBtn');
+  btn.disabled = true; btn.textContent = 'Saving…';
+
+  const payload = {
+    name,
+    email:    document.getElementById('f-email').value.trim(),
+    phone:    document.getElementById('f-phone').value.trim(),
+    source:   document.getElementById('f-source').value,
+    campaign: document.getElementById('f-campaign').value.trim(),
+    service:  document.getElementById('f-service').value,
+    status:   document.getElementById('f-status').value,
+    notes:    document.getElementById('f-notes').value.trim(),
+  };
+
+  const id = document.getElementById('editId').value;
+  if (id) payload.id = id;
+  payload.action = id ? 'update' : 'add';
+
+  try {
+    setSyncState('syncing', 'Saving…');
+    const result = await api(payload);
+    if (result.error) throw new Error(result.error);
+    closeCustModal();
+    toast(id ? 'Customer updated ✓' : 'Customer added ✓', 'success');
+    await refreshData();
+  } catch(e) {
+    toast('Save failed: ' + e.message, 'error');
+    setSyncState('error', 'Save error');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Save Customer';
+  }
+}
+
+async function deleteCustomer(id, name) {
+  if (!confirm('Delete ' + name + '? This cannot be undone.')) return;
+  try {
+    setSyncState('syncing', 'Deleting…');
+    const r = await api({ action: 'delete', id });
+    if (r.error) throw new Error(r.error);
+    toast('Customer removed', 'success');
+    await refreshData();
+  } catch(e) {
+    toast('Delete failed: ' + e.message, 'error');
+    setSyncState('error', 'Error');
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// RENDER DASHBOARD
+// ══════════════════════════════════════════════════════
+function renderDashboard() {
+  const now = new Date();
+  const thisMonth = db.filter(c => {
+    const d = new Date(c.createdat || c.createdAt || '');
+    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+  });
+  const regulars  = db.filter(c => (c.status||'').toLowerCase() === 'regular').length;
+  const campaigns = new Set(db.map(c => c.campaign).filter(Boolean)).size;
+
+  document.getElementById('st-total').textContent    = db.length;
+  document.getElementById('st-new').textContent      = '+' + thisMonth.length + ' this month';
+  document.getElementById('st-regulars').textContent = regulars;
+  document.getElementById('st-campaigns').textContent= campaigns;
+
+  // Source bars
+  const sc = {};
+  db.forEach(c => { const s = c.source||'Other'; sc[s] = (sc[s]||0)+1; });
+  const maxS = Math.max(...Object.values(sc), 1);
+  document.getElementById('srcBreakdown').innerHTML = !Object.keys(sc).length
+    ? '<span style="color:var(--muted2);font-size:.82rem">No data yet</span>'
+    : Object.entries(sc).sort((a,b)=>b[1]-a[1]).map(([s,c])=>
+        `<div class="bar-row"><span class="bar-label">${esc(s)}</span><div class="bar-track"><div class="bar-fill" style="width:${(c/maxS)*100}%;background:${SRC_COLORS[s]||'#604878'}"></div></div><span class="bar-count">${c}</span></div>`
+      ).join('');
+
+  // Campaign bars
+  const cc = {};
+  db.forEach(c => { if(c.campaign) cc[c.campaign] = (cc[c.campaign]||0)+1; });
+  const maxC = Math.max(...Object.values(cc), 1);
+  document.getElementById('campBreakdown').innerHTML = !Object.keys(cc).length
+    ? '<span style="color:var(--muted2);font-size:.82rem">No campaign tags yet</span>'
+    : Object.entries(cc).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([s,c])=>
+        `<div class="bar-row"><span class="bar-label" style="max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(s)}">${esc(s)}</span><div class="bar-track"><div class="bar-fill" style="width:${(c/maxC)*100}%;background:var(--gold)"></div></div><span class="bar-count">${c}</span></div>`
+      ).join('');
+
+  // Recent 5
+  const recent = db.slice(0,5);
+  document.getElementById('recentBody').innerHTML = !recent.length
+    ? `<tr><td colspan="6" style="text-align:center;padding:3rem;color:var(--muted2)">No customers yet — click <strong style="color:var(--gold3)">Add Customer</strong> to start</td></tr>`
+    : recent.map(c=>`<tr>
+        <td class="td-name">${esc(c.name)}</td>
+        <td>${srcTag(c.source)}</td>
+        <td>${c.campaign?`<span class="campaign-pill">${esc(c.campaign)}</span>`:'<span style="color:var(--muted2)">—</span>'}</td>
+        <td style="color:var(--muted);font-size:.8rem">${esc(c.service||'—')}</td>
+        <td>${statusBadge(c.status)}</td>
+        <td class="td-date">${fmtDate(c.createdat||c.createdAt)}</td>
+      </tr>`).join('');
+  document.getElementById('recentLabel').textContent = 'Last ' + Math.min(5, db.length) + ' additions';
+}
+
+// ══════════════════════════════════════════════════════
+// RENDER CUSTOMERS TABLE
+// ══════════════════════════════════════════════════════
+function renderCustomers() {
+  const q   = (document.getElementById('searchInput').value||'').toLowerCase();
+  const fs  = document.getElementById('fSource').value;
+  const fst = document.getElementById('fStatus').value;
+  const fc  = document.getElementById('fCampaign').value;
+
+  // Refresh campaign dropdown
+  const camps = [...new Set(db.map(c=>c.campaign).filter(Boolean))].sort();
+  const prev  = document.getElementById('fCampaign').value;
+  document.getElementById('fCampaign').innerHTML = '<option value="">All Campaigns</option>' +
+    camps.map(c=>`<option value="${esc(c)}"${c===prev?' selected':''}>${esc(c)}</option>`).join('');
+  document.getElementById('campSuggestions').innerHTML = camps.map(c=>`<option value="${esc(c)}">`).join('');
+
+  const filtered = db.filter(c => {
+    const mq  = !q  || [c.name,c.email,c.phone,c.campaign,c.notes].filter(Boolean).some(v=>String(v).toLowerCase().includes(q));
+    const ms  = !fs  || c.source===fs;
+    const mst = !fst || c.status===fst;
+    const mc  = !fc  || c.campaign===fc;
+    return mq && ms && mst && mc;
+  });
+
+  document.getElementById('tableCount').textContent = filtered.length + ' customer' + (filtered.length!==1?'s':'');
+  const body  = document.getElementById('custBody');
+  const empty = document.getElementById('emptyState');
+
+  if (!db.length) { body.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display = 'none';
+  if (!filtered.length) { body.innerHTML=`<tr><td colspan="9" style="text-align:center;padding:3rem;color:var(--muted2)">No customers match your filters</td></tr>`; return; }
+
+  body.innerHTML = filtered.map(c=>`<tr>
+    <td class="td-name">${esc(c.name)}</td>
+    <td class="td-mono">${esc(c.email||'—')}</td>
+    <td class="td-mono">${esc(c.phone||'—')}</td>
+    <td>${srcTag(c.source)}</td>
+    <td>${c.campaign?`<span class="campaign-pill" title="${esc(c.campaign)}">${esc(c.campaign)}</span>`:'<span style="color:var(--muted2)">—</span>'}</td>
+    <td style="color:var(--muted);font-size:.8rem;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.service||'—')}</td>
+    <td>${statusBadge(c.status)}</td>
+    <td class="td-date">${fmtDate(c.createdat||c.createdAt)}</td>
+    <td><div class="row-actions">
+      <button class="icon-btn" onclick="openEditModal('${esc(c.id)}')" title="Edit"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 2.5l2 2-8 8H3.5v-2l8-8z"/></svg></button>
+      <button class="icon-btn del" onclick="deleteCustomer('${esc(c.id)}','${esc(c.name)}')" title="Delete"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h12M5 4V2h6v2M6 7v5M10 7v5M3 4l1 10h8l1-10"/></svg></button>
+    </div></td>
+  </tr>`).join('');
+}
+
+// ══════════════════════════════════════════════════════
+// MODALS
+// ══════════════════════════════════════════════════════
+function openAddModal() {
+  document.getElementById('editId').value = '';
+  document.getElementById('modalTitle').innerHTML = 'Add <em>Customer</em>';
+  ['name','phone','email','campaign','notes'].forEach(f => document.getElementById('f-'+f).value='');
+  document.getElementById('f-source').value = '';
+  document.getElementById('f-service').value = '';
+  document.getElementById('f-status').value = 'Visited';
+  document.getElementById('custModal').classList.add('open');
+  setTimeout(()=>document.getElementById('f-name').focus(), 120);
+}
+
+function openEditModal(id) {
+  const c = db.find(x=>x.id===id);
+  if (!c) return;
+  document.getElementById('editId').value = id;
+  document.getElementById('modalTitle').innerHTML = 'Edit <em>Customer</em>';
+  document.getElementById('f-name').value     = c.name     || '';
+  document.getElementById('f-phone').value    = c.phone    || '';
+  document.getElementById('f-email').value    = c.email    || '';
+  document.getElementById('f-source').value   = c.source   || '';
+  document.getElementById('f-campaign').value = c.campaign || '';
+  document.getElementById('f-service').value  = c.service  || '';
+  document.getElementById('f-status').value   = c.status   || 'Visited';
+  document.getElementById('f-notes').value    = c.notes    || '';
+  document.getElementById('custModal').classList.add('open');
+}
+
+function closeCustModal() { document.getElementById('custModal').classList.remove('open'); }
+
+function openSetup(forced) {
+  document.getElementById('urlInput').value = SCRIPT_URL;
+  document.getElementById('setupClose').style.display = forced ? 'none' : 'block';
+  document.getElementById('setupModal').classList.add('open');
+}
+
+function closeSetup() { document.getElementById('setupModal').classList.remove('open'); }
+
+function connectSheet() {
+  const url = document.getElementById('urlInput').value.trim();
+  if (!url.startsWith('https://script.google.com')) {
+    toast('Please paste a valid Google Apps Script URL', 'error'); return;
+  }
+  SCRIPT_URL = url;
+  localStorage.setItem(SCRIPT_URL_KEY, url);
+  closeSetup();
+  toast('Connected ✓', 'success');
+  refreshData();
+}
+
+// ══════════════════════════════════════════════════════
+// CSV EXPORT
+// ══════════════════════════════════════════════════════
+function exportCSV() {
+  if (!db.length) { toast('No customers to export', 'error'); return; }
+  const headers = ['Name','Email','Phone','Source','Campaign','Service','Status','Notes','Date Added'];
+  const rows = db.map(c=>[c.name,c.email,c.phone,c.source,c.campaign,c.service,c.status,c.notes,
+    fmtDate(c.createdat||c.createdAt)].map(v=>`"${String(v||'').replace(/"/g,'""')}"`));
+  const csv  = [headers.join(','), ...rows.map(r=>r.join(','))].join('\n');
+  const a    = Object.assign(document.createElement('a'), {
+    href: URL.createObjectURL(new Blob([csv],{type:'text/csv'})),
+    download: 'PureRelief_Customers_' + new Date().toISOString().slice(0,10) + '.csv'
+  });
+  a.click(); URL.revokeObjectURL(a.href);
+  toast('Exported ' + db.length + ' customers ✓', 'success');
+}
+
+// ══════════════════════════════════════════════════════
+// CSV IMPORT
+// ══════════════════════════════════════════════════════
+function handleDragOver(e) { e.preventDefault(); document.getElementById('importArea').classList.add('dragover'); }
+function handleDrop(e) {
+  e.preventDefault(); document.getElementById('importArea').classList.remove('dragover');
+  const f = e.dataTransfer.files[0];
+  if (f?.name.endsWith('.csv')) processCSV(f); else toast('Please upload a .csv file','error');
+}
+function handleCSVUpload(e) { if(e.target.files[0]) processCSV(e.target.files[0]); }
+
+async function processCSV(file) {
+  const text = await file.text();
+  const lines = text.split('\n').filter(l=>l.trim());
+  if (lines.length < 2) { toast('CSV is empty','error'); return; }
+  const hdrs = lines[0].split(',').map(h=>h.trim().toLowerCase().replace(/[^a-z]/g,''));
+  const idx  = keys => keys.map(k=>hdrs.indexOf(k)).find(i=>i>=0) ?? -1;
+  const ni = idx(['name','fullname']), ei = idx(['email']), pi = idx(['phone','mobile']),
+        si = idx(['source','channel']), ci = idx(['campaign','tag']),
+        vi = idx(['service','treatment']), ti = idx(['status']), ni2 = idx(['notes','note']);
+
+  setLoading(true, 'Importing…');
+  let n = 0;
+  for (let i = 1; i < lines.length; i++) {
+    const cols = lines[i].split(',').map(c=>c.trim().replace(/^"|"$/g,''));
+    const name = ni>=0 ? cols[ni] : '';
+    if (!name) continue;
+    try {
+      await api({ action:'add', name,
+        email:    ei>=0?cols[ei]:'', phone:    pi>=0?cols[pi]:'',
+        source:   si>=0?cols[si]:'Other', campaign: ci>=0?cols[ci]:'',
+        service:  vi>=0?cols[vi]:'', status:   ti>=0?cols[ti]:'Lead',
+        notes:    ni2>=0?cols[ni2]:''
+      });
+      n++;
+    } catch(e) { /* skip bad row */ }
+  }
+  setLoading(false);
+  toast('Imported ' + n + ' customers ✓', 'success');
+  document.getElementById('csvFile').value = '';
+  await refreshData();
+}
+
+// ══════════════════════════════════════════════════════
+// NAV + HELPERS
+// ══════════════════════════════════════════════════════
+const titles = {
+  dashboard: 'Dashboard <em>Overview</em>',
+  customers: 'Customer <em>Database</em>',
+  import:    'Import <em>Data</em>',
+};
+function showPanel(name) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  document.getElementById('nav-'+name)?.classList.add('active');
+  document.getElementById('pageTitle').innerHTML = titles[name]||name;
+  if (name==='dashboard') renderDashboard();
+  if (name==='customers') renderCustomers();
+}
+
+function setSyncState(state, text) {
+  document.getElementById('syncDot').className = 'sync-dot ' + state;
+  document.getElementById('syncText').textContent = text;
+}
+function setLoading(show, text='Loading…') {
+  document.getElementById('loadingOverlay').classList.toggle('show', show);
+  document.getElementById('loadingText').textContent = text;
+}
+function toast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast ' + type + ' show';
+  clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove('show'), 3500);
+}
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function fmtDate(iso) {
+  if (!iso) return '—';
+  try { return new Date(iso).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }
+  catch(e) { return String(iso).slice(0,10); }
+}
+function srcTag(src) {
+  const m={'Walk-in':'walkin','WhatsApp':'whatsapp','Phone Call':'phone','Website':'website','Campaign':'campaign','Referral':'referral','Instagram':'instagram'};
+  return `<span class="tag tag-${m[src]||'other'}">${esc(src||'Unknown')}</span>`;
+}
+function statusBadge(st) {
+  const cls = 's-'+(st||'lead').toLowerCase();
+  return `<div class="status-badge ${cls}"><div class="status-dot"></div>${esc(st||'Lead')}</div>`;
+}
+</script>
+</body>
+</html>
